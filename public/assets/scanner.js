@@ -166,6 +166,22 @@
       lockedWrap.hidden = true;
     }
 
+    // Share row: grade only, never the scanned app's URL
+    const shareRow = $('share-row');
+    if (shareRow) {
+      const ok = r.grade && r.reachable !== false && !(r.http_status >= 400);
+      shareRow.hidden = !ok;
+      shareRow.style.display = ok ? 'flex' : 'none';
+      if (ok) {
+        const msg = total === 0
+          ? 'My app just scored ' + r.grade + ' (' + score + '/100) on a free security scan. Zero issues found before launch.'
+          : 'Ran a free security scan on my app: grade ' + r.grade + ' (' + score + '/100). Better I find the leaks before my users do.';
+        $('share-x').href = 'https://x.com/intent/post?text=' + encodeURIComponent(msg + ' Check yours in 15s:') + '&url=' + encodeURIComponent('https://snapforgelab.com/scan/');
+        $('share-x').onclick = function () { track('scan_share', { network: 'x', grade: r.grade }); };
+        $('share-li').onclick = function () { track('scan_share', { network: 'linkedin', grade: r.grade }); };
+      }
+    }
+
     // Unlock checkout box vs Clean badge box
     const unlockBox = $('unlock-box');
     const badgeBox = $('badge-box');
